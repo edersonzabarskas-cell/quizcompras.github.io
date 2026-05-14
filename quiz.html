@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MÓDULO SETOR DE COMPRAS</title>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+background:#f3f4f6;
+margin:0;
+padding:30px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+background:white;
+padding:40px;
+border-radius:24px;
+box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+h1,h2,h3{
+color:#111827;
+}
+
+.question{
+font-size:24px;
+margin-bottom:30px;
+line-height:1.5;
+}
+
+.option{
+width:100%;
+padding:18px;
+margin-bottom:15px;
+border:2px solid #d1d5db;
+border-radius:16px;
+background:white;
+cursor:pointer;
+font-size:18px;
+transition:0.3s;
+text-align:left;
+}
+
+.option:hover{
+border-color:black;
+background:#f9fafb;
+}
+
+.timer{
+background:black;
+color:white;
+padding:15px 25px;
+border-radius:16px;
+font-size:28px;
+font-weight:bold;
+display:inline-block;
+margin-bottom:20px;
+}
+
+.hidden{
+display:none;
+}
+
+input{
+width:100%;
+padding:15px;
+border-radius:12px;
+border:1px solid #ccc;
+font-size:18px;
+margin-bottom:20px;
+}
+
+button.start{
+background:black;
+color:white;
+padding:15px 35px;
+border:none;
+border-radius:16px;
+font-size:18px;
+cursor:pointer;
+}
+
+.ranking-item{
+display:flex;
+justify-content:space-between;
+padding:12px 0;
+border-bottom:1px solid #eee;
+}
+
+.summary-card{
+margin-bottom:25px;
+padding:20px;
+border-radius:16px;
+}
+
+.correct{
+background:#ecfdf5;
+border:2px solid #10b981;
+}
+
+.wrong{
+background:#fef2f2;
+border:2px solid #ef4444;
+}
+
+.progress{
+margin-top:20px;
+font-weight:bold;
+color:#6b7280;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="startScreen">
+
+<h1>MÓDULO SETOR DE COMPRAS</h1>
+
+<p>Quiz Corporativo Interativo</p>
+
+<p>⏱ 15 segundos por pergunta</p>
+
+<input type="text" id="playerName" placeholder="Digite seu nome">
+
+<button class="start" onclick="startQuiz()">
+Iniciar Quiz
+</button>
+
+</div>
+
+<div id="quizScreen" class="hidden">
+
+<div class="timer" id="timer">15</div>
+
+<h3 id="category"></h3>
+
+<div class="question" id="question"></div>
+
+<div id="options"></div>
+
+<div class="progress" id="progress"></div>
+
+</div>
+
+<div id="resultScreen" class="hidden">
+
+<h1>Quiz Finalizado</h1>
+
+<h2 id="finalScore"></h2>
+
+<h3>🏆 Ranking</h3>
+
+<div id="ranking"></div>
+
+<hr style="margin:40px 0">
+
+<h3>📋 Resumo de Respostas</h3>
+
+<div id="summary"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+category:'Negociação e Compras',
+question:'Qual afirmação representa a melhor postura do comprador estratégico numa negociação?',
+options:[
+'Vencer o fornecedor, obtendo o menor preço a qualquer custo',
+'Negociar interesses — não posições — e criar soluções ganha-ganha',
+'Evitar dados e relatórios para não expor fraquezas na negociação',
+'Manter sigilo sobre o volume de compras para ter mais poder'
+],
+answer:1
+},
+
+{
+category:'Negociação e Compras',
+question:'Quais dados conferem maior poder ao comprador estratégico?',
+options:[
+'Opiniões de outros compradores do mercado',
+'Preço de tabela do fornecedor e prazo de pagamento',
+'Sell Out, Curva ABC, Ruptura, Margem, Market Share, Nielsen e Scanntech',
+'Histórico de compras dos últimos 30 dias apenas'
+],
+answer:2
+},
+
+{
+category:'Glossário de Negócios',
+question:'O que é FEFO e qual seu objetivo principal?',
+options:[
+'First Entry, First Out — primeiros itens entrados saem primeiro',
+'First Expire, First Out — produtos com vencimento mais próximo saem primeiro',
+'Fill Rate Evaluation For Operations — avaliação do nível de serviço',
+'Faturamento Esperado por Fornecedor e Operação'
+],
+answer:1
+},
+
+{
+category:'Glossário de Negócios',
+question:'O que diferencia Sell In de Sell Out?',
+options:[
+'Sell In = venda ao consumidor final; Sell Out = venda à indústria',
+'São termos sinônimos usados em negociações com fornecedores',
+'Sell In = volume da indústria para o distribuidor; Sell Out = volume do varejo ao consumidor',
+'Sell In mede faturamento bruto; Sell Out mede faturamento líquido'
+],
+answer:2
+},
+
+{
+category:'Glossário de Negócios',
+question:'O que é um JBP (Joint Business Plan)?',
+options:[
+'Um relatório de preços elaborado pelo departamento de pricing',
+'Um planejamento estratégico conjunto entre indústria e distribuidor para alinhar metas e crescimento',
+'Um sistema de controle de estoque em tempo real',
+'Um contrato de exclusividade de marca com o fornecedor'
+],
+answer:1
+},
+
+{
+category:'Análise de Estoque e Giro',
+question:'Cobertura de estoque ALTA indica qual situação?',
+options:[
+'Alta demanda e risco de ruptura iminente',
+'Excelente giro de produtos no ponto de venda',
+'Capital parado em excesso, com custo financeiro real para a empresa',
+'Meta de faturamento sendo atingida com folga'
+],
+answer:2
+},
+
+{
+category:'Análise de Estoque e Giro',
+question:'Na Curva ABC, como são classificados os produtos Classe A?',
+options:[
+'Produtos de menor impacto no faturamento — avaliar exclusão do mix',
+'Produtos de importância intermediária no resultado da empresa',
+'Produtos estratégicos com maior representatividade em faturamento ou margem',
+'Produtos sazonais de alta demanda em datas comemorativas'
+],
+answer:2
+},
+
+{
+category:'Análise de Estoque e Giro',
+question:'Quais são as boas práticas para lidar com estoque obsoleto ou sem giro?',
+options:[
+'Aguardar o produto vencer e descartá-lo como perda operacional',
+'Devolver ao fornecedor sem negociação prévia',
+'Campanhas de sell out, descontos, negociação de devolução e revisão do mix',
+'Manter no estoque até que o mercado absorva naturalmente'
+],
+answer:2
+},
+
+{
+category:'Rotina do Comprador',
+question:'Ao identificar produtos com data de vencimento crítico (FEFO), qual é o procedimento correto?',
+options:[
+'Aguardar vencer e solicitar crédito ao fornecedor',
+'Cadastrar ação de preço no SICF/Trade Pró, informar vendas e acompanhar os resultados',
+'Remover o produto do mix permanentemente sem comunicação',
+'Transferir o estoque para outra filial automaticamente'
+],
+answer:1
+},
+
+{
+category:'Rotina do Comprador',
+question:'Qual é o objetivo da Análise de Ruptura na rotina do comprador?',
+options:[
+'Avaliar a rentabilidade dos produtos do portfólio',
+'Verificar o nível de satisfação dos clientes com o mix atual',
+'Identificar e corrigir falhas no processo de compra que causaram falta de mercadoria',
+'Calcular o sell out semanal por categoria de produto'
+],
+answer:2
+},
+
+{
+category:'Rotina do Comprador',
+question:'Por que o comprador deve participar das Reuniões de Unidade (RU/RE)?',
+options:[
+'Para apresentar relatórios financeiros à diretoria',
+'Para receber metas de volume de compras do mês',
+'Para alinhar estratégia comercial com o time de vendas e ouvir demandas de campo',
+'Para negociar condições diretamente com fornecedores presentes na reunião'
+],
+answer:2
+},
+
+{
+category:'Marca Própria',
+question:'Qual é o principal benefício estratégico da Marca Própria para o distribuidor?',
+options:[
+'Eliminar fornecedores tradicionais do portfólio de compras',
+'Aumentar margem de lucro, fidelizar clientes e reduzir dependência de grandes indústrias',
+'Produzir internamente todos os produtos do portfólio',
+'Reduzir o número de SKUs ativos no mix de produtos'
+],
+answer:1
+},
+
+{
+category:'Marca Própria',
+question:'Na estratégia de Marca Própria, quem define embalagem, qualidade e preço?',
+options:[
+'A indústria parceira que fabrica o produto',
+'O departamento de logística baseado em custo de armazenagem',
+'O próprio varejista ou distribuidor, enquanto a indústria parceira produz',
+'O cliente final através de pesquisas de preferência'
+],
+answer:2
+},
+
+{
+category:'Marca Própria',
+question:'Por que a Marca Própria pode aumentar o poder de negociação do distribuidor?',
+options:[
+'Porque permite cobrar preços mais altos no mercado',
+'Porque reduz a dependência de grandes indústrias, fortalecendo a posição comercial',
+'Porque elimina a necessidade de contratos com fornecedores',
+'Porque aumenta o volume de compras de marcas líderes'
+],
+answer:1
+},
+
+{
+category:'Negociação e Compras',
+question:'Qual é o principal objetivo do comprador estratégico?',
+options:[
+'Comprar o maior volume possível',
+'Reduzir custos sem considerar o giro',
+'Equilibrar margem, giro, disponibilidade e estratégia comercial',
+'Negociar apenas preço com fornecedores'
+],
+answer:2
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let timer = 15;
+let interval;
+let playerName = '';
+let ranking = [];
+let userAnswers = [];
+
+function startQuiz(){
+
+playerName = document.getElementById('playerName').value;
+
+if(!playerName){
+alert('Digite seu nome');
+return;
+}
+
+document.getElementById('startScreen').classList.add('hidden');
+
+document.getElementById('quizScreen').classList.remove('hidden');
+
+loadQuestion();
+
+}
+
+function loadQuestion(){
+
+clearInterval(interval);
+
+timer = 15;
+
+document.getElementById('timer').innerText = timer;
+
+const q = questions[currentQuestion];
+
+document.getElementById('category').innerText = q.category;
+
+document.getElementById('question').innerText = q.question;
+
+document.getElementById('progress').innerText =
+`Pergunta ${currentQuestion + 1} de ${questions.length}`;
+
+const optionsDiv = document.getElementById('options');
+
+optionsDiv.innerHTML = '';
+
+q.options.forEach((option,index)=>{
+
+const button = document.createElement('button');
+
+button.className='option';
+
+button.innerText =
+`${String.fromCharCode(65 + index)}) ${option}`;
+
+button.onclick = ()=>{
+
+userAnswers.push({
+question:q.question,
+selected:index,
+correct:q.answer,
+options:q.options
+});
+
+if(index === q.answer){
+score++;
+}
+
+nextQuestion();
+
+};
+
+optionsDiv.appendChild(button);
+
+});
+
+interval = setInterval(()=>{
+
+timer--;
+
+document.getElementById('timer').innerText = timer;
+
+if(timer <= 0){
+
+userAnswers.push({
+question:q.question,
+selected:-1,
+correct:q.answer,
+options:q.options
+});
+
+nextQuestion();
+
+}
+
+},1000);
+
+}
+
+function nextQuestion(){
+
+clearInterval(interval);
+
+currentQuestion++;
+
+if(currentQuestion >= questions.length){
+
+finishQuiz();
+
+}else{
+
+loadQuestion();
+
+}
+
+}
+
+function finishQuiz(){
+
+document.getElementById('quizScreen').classList.add('hidden');
+
+document.getElementById('resultScreen').classList.remove('hidden');
+
+document.getElementById('finalScore').innerText =
+`${playerName}, sua pontuação foi ${score}/${questions.length}`;
+
+ranking.push({
+name:playerName,
+score:score
+});
+
+ranking.sort((a,b)=> b.score - a.score);
+
+const rankingDiv = document.getElementById('ranking');
+
+rankingDiv.innerHTML='';
+
+ranking.forEach((player,index)=>{
+
+const item = document.createElement('div');
+
+item.className='ranking-item';
+
+item.innerHTML =
+`<span>#${index+1} - ${player.name}</span>
+<strong>${player.score} pts</strong>`;
+
+rankingDiv.appendChild(item);
+
+});
+
+const summaryDiv = document.getElementById('summary');
+
+summaryDiv.innerHTML='';
+
+userAnswers.forEach((item,index)=>{
+
+const isCorrect = item.selected === item.correct;
+
+const card = document.createElement('div');
+
+card.className =
+`summary-card ${isCorrect ? 'correct' : 'wrong'}`;
+
+card.innerHTML = `
+
+<h3>Pergunta ${index+1}</h3>
+
+<p>
+<strong>${item.question}</strong>
+</p>
+
+<p>
+<b>Sua resposta:</b>
+${item.selected >= 0
+? item.options[item.selected]
+: 'Não respondeu'}
+</p>
+
+<p>
+<b>Resposta correta:</b>
+${item.options[item.correct]}
+</p>
+
+<p style="
+font-weight:bold;
+font-size:18px;
+color:${isCorrect ? '#059669' : '#dc2626'}
+">
+${isCorrect ? '✔ Acertou' : '✘ Errou'}
+</p>
+
+`;
+
+summaryDiv.appendChild(card);
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
